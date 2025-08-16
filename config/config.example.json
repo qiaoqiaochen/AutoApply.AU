@@ -1,0 +1,28 @@
+{
+  "openai": {
+    "api_key": "your-openai-api-key-here",
+    "model": "gpt-4",
+    "max_tokens": 2000,
+    "temperature": 0.7
+  },
+  "scraper": {
+    "base_url": "https://www.seek.com.au",
+    "search_url": "https://www.seek.com.au/jobs",
+    "delay_between_requests": 2,
+    "max_pages": 10,
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+  },
+  "database": {
+    "path": "data/jobs.db",
+    "backup_interval": 7
+  },
+  "output": {
+    "format": "docx",
+    "output_dir": "output",
+    "template_dir": "templates"
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "logs/app.log"
+  }
+} 

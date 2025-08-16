@@ -1,0 +1,71 @@
+{
+  "personal_info": {
+    "name": "Your Name",
+    "email": "your.email@example.com",
+    "phone": "+61 4XX XXX XXX",
+    "location": "Sydney, NSW, Australia",
+    "linkedin": "https://linkedin.com/in/yourprofile"
+  },
+  "education": [
+    {
+      "degree": "Master of Information Technology",
+      "institution": "University of Sydney",
+      "year": "2022",
+      "gpa": "6.5/7.0",
+      "relevant_courses": ["Software Engineering", "Database Systems", "Web Development"]
+    }
+  ],
+  "skills": {
+    "programming_languages": ["Python", "JavaScript", "Java", "SQL"],
+    "frameworks": ["React", "Node.js", "Flask", "Django", "Spring Boot"],
+    "databases": ["PostgreSQL", "MongoDB", "Redis"],
+    "cloud_platforms": ["AWS", "Azure", "Google Cloud"],
+    "tools": ["Git", "Docker", "Jenkins", "Kubernetes"],
+    "soft_skills": ["Agile Development", "Team Leadership", "Problem Solving"]
+  },
+  "experience": [
+    {
+      "title": "Software Developer",
+      "company": "Tech Company",
+      "duration": "2022-2023",
+      "description": "Developed and maintained web applications using React and Node.js",
+      "achievements": [
+        "Improved application performance by 30%",
+        "Led a team of 3 developers",
+        "Implemented CI/CD pipeline"
+      ],
+      "technologies": ["React", "Node.js", "PostgreSQL", "AWS"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "E-commerce Platform",
+      "description": "Full-stack e-commerce application with payment integration",
+      "technologies": ["React", "Node.js", "MongoDB", "Stripe"],
+      "github": "https://github.com/yourusername/project",
+      "key_features": [
+        "User authentication and authorization",
+        "Product catalog and search",
+        "Shopping cart and checkout",
+        "Payment processing with Stripe"
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "name": "AWS Certified Developer",
+      "issuer": "Amazon Web Services",
+      "year": "2023"
+    }
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "proficiency": "Native"
+    },
+    {
+      "language": "Mandarin",
+      "proficiency": "Fluent"
+    }
+  ]
+} 

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Adelaide 24小时IT新岗位 - AutoApply.AU{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12 d-flex align-items-center justify-content-between">
+            <h1 class="h3 mb-3">
+                <i class="fas fa-map-marker-alt me-2"></i>Adelaide 24小时IT新岗位
+            </h1>
+            <button id="batchScrapeBtn" class="btn btn-primary">
+                <i class="fas fa-sync-alt me-1"></i>批量抓取Adelaide IT岗位
+            </button>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div id="scrapeStatus" class="alert alert-info d-none"></div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            {% if jobs %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>职位</th>
+                            <th>公司</th>
+                            <th>地点</th>
+                            <th>类型</th>
+                            <th>来源</th>
+                            <th>发布日期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in jobs %}
+                        <tr>
+                            <td>
+                                {% if job.url %}
+                                    <a href="{{ job.url }}" target="_blank" class="job-title">
+                                        {{ job.title[:50] }}{% if job.title|length > 50 %}...{% endif %}
+                                        <i class="fas fa-external-link-alt fa-xs ms-1 text-muted"></i>
+                                    </a>
+                                {% else %}
+                                    <span class="job-title">{{ job.title[:50] }}{% if job.title|length > 50 %}...{% endif %}</span>
+                                {% endif %}
+                            </td>
+                            <td class="company-name">{{ job.company }}</td>
+                            <td><span class="location-badge">{{ job.location }}</span></td>
+                            <td><span class="badge bg-secondary">{{ job.job_type or '全职' }}</span></td>
+                            <td>
+                                {% if job.source == 'seek' %}
+                                    <span class="badge bg-primary"><i class="fas fa-globe me-1"></i>Seek</span>
+                                {% elif job.source == 'indeed' %}
+                                    <span class="badge bg-success"><i class="fas fa-search me-1"></i>Indeed</span>
+                                {% elif job.source == 'linkedin' %}
+                                    <span class="badge bg-info"><i class="fab fa-linkedin me-1"></i>LinkedIn</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ job.source }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ job.posted_date or '-' }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if job.url %}
+                                        <a href="{{ job.url }}" target="_blank" class="btn btn-outline-primary" data-bs-toggle="tooltip" title="查看详情（外部链接）">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                    {% endif %}
+                                    <button class="btn btn-outline-success generate-btn" data-job-id="{{ job.id }}" data-bs-toggle="tooltip" title="生成申请">
+                                        <i class="fas fa-magic"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                <p class="text-muted">24小时内Adelaide暂无IT相关新岗位。</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 生成按钮事件
+const generateButtons = document.querySelectorAll('.generate-btn');
+generateButtons.forEach(button => {
+    button.addEventListener('click', function() {
+        const jobId = this.dataset.jobId;
+        generateApplication(jobId);
+    });
+});
+
+// 多关键词批量抓取
+const batchKeywords = [
+    'IT', 'developer', 'engineer', 'data', 'web', 'software', 'python', 'java', 'analyst', 'cloud', 'AI', 'ML', 'machine learning', 'frontend', 'backend', 'full stack', 'devops',
+    'data analyst', 'IT help desk', 'helpdesk', 'support engineer', 'support analyst', 'desktop support', 'service desk', 'technical support'
+];
+const batchLocation = 'Adelaide';
+const batchSites = ['seek', 'indeed', 'linkedin'];
+const batchJobType = '';
+const batchMaxPages = 2;
+
+const batchScrapeBtn = document.getElementById('batchScrapeBtn');
+const scrapeStatus = document.getElementById('scrapeStatus');
+
+batchScrapeBtn.addEventListener('click', async function() {
+    batchScrapeBtn.disabled = true;
+    scrapeStatus.classList.remove('d-none', 'alert-danger', 'alert-success');
+    scrapeStatus.classList.add('alert-info');
+    scrapeStatus.innerHTML = '正在批量抓取Adelaide IT相关岗位，请稍候...';
+
+    let total = 0;
+    let errors = [];
+    for (let i = 0; i < batchKeywords.length; i++) {
+        const kw = batchKeywords[i];
+        scrapeStatus.innerHTML = `抓取关键词 <b>${kw}</b> (${i+1}/${batchKeywords.length})...`;
+        try {
+            const resp = await fetch('/scrape', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    keywords: kw,
+                    location: batchLocation,
+                    job_type: batchJobType,
+                    max_pages: batchMaxPages,
+                    sites: batchSites,
+                    use_selenium: true
+                })
+            });
+            const data = await resp.json();
+            if (data.success) {
+                total += data.count || 0;
+            } else {
+                errors.push(kw + ': ' + (data.message || '未知错误'));
+            }
+        } catch (e) {
+            errors.push(kw + ': ' + e.message);
+        }
+    }
+    if (errors.length === 0) {
+        scrapeStatus.classList.remove('alert-info');
+        scrapeStatus.classList.add('alert-success');
+        scrapeStatus.innerHTML = `批量抓取完成，共抓取 <b>${total}</b> 个岗位。<br>请刷新页面查看最新数据。`;
+    } else {
+        scrapeStatus.classList.remove('alert-info');
+        scrapeStatus.classList.add('alert-danger');
+        scrapeStatus.innerHTML = `部分关键词抓取失败：<br>${errors.join('<br>')}<br>已成功抓取 <b>${total}</b> 个岗位。`;
+    }
+    batchScrapeBtn.disabled = false;
+});
+</script>
+{% endblock %} 

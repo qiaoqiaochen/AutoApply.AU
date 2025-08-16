@@ -1,0 +1,1 @@
+# Generator module for AutoApply.AU 

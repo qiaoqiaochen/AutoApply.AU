@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}仪表板 - AutoApply.AU{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h2 mb-3">
+                <i class="fas fa-tachometer-alt me-2"></i>仪表板
+            </h1>
+        </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ job_count }}</div>
+                <div class="stat-label">已抓取职位</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ profile_summary.total_skills }}</div>
+                <div class="stat-label">技能数量</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ profile_summary.experience_count }}</div>
+                <div class="stat-label">工作经验</div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ profile_summary.project_count }}</div>
+                <div class="stat-label">项目数量</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 个人信息摘要 -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user me-2"></i>个人信息
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <strong>姓名:</strong><br>
+                            <span class="text-muted">{{ profile_summary.name }}</span>
+                        </div>
+                        <div class="col-6">
+                            <strong>邮箱:</strong><br>
+                            <span class="text-muted">{{ profile_summary.email }}</span>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-6">
+                            <strong>地点:</strong><br>
+                            <span class="text-muted">{{ profile_summary.location }}</span>
+                        </div>
+                        <div class="col-6">
+                            <strong>教育背景:</strong><br>
+                            <span class="text-muted">{{ profile_summary.education_count }} 项</span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{{ url_for('manage_profile') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit me-1"></i>编辑信息
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>系统状态
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>数据库状态</span>
+                            <span class="badge bg-success">正常</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>API 连接</span>
+                            <span class="badge bg-success">正常</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>模板文件</span>
+                            <span class="badge bg-success">正常</span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="refreshStats()">
+                            <i class="fas fa-sync-alt me-1"></i>刷新状态
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 最近职位 -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-briefcase me-2"></i>最近抓取的职位
+                    </h5>
+                    <a href="{{ url_for('jobs') }}" class="btn btn-primary btn-sm">
+                        查看全部
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recent_jobs %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>职位</th>
+                                        <th>公司</th>
+                                        <th>地点</th>
+                                        <th>类型</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for job in recent_jobs %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('job_detail', job_id=job.id) }}" class="job-title">
+                                                {{ job.title[:50] }}{% if job.title|length > 50 %}...{% endif %}
+                                            </a>
+                                        </td>
+                                        <td class="company-name">{{ job.company }}</td>
+                                        <td>
+                                            <span class="location-badge">{{ job.location }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ job.job_type or '全职' }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{{ url_for('job_detail', job_id=job.id) }}" 
+                                                   class="btn btn-outline-primary" 
+                                                   data-bs-toggle="tooltip" 
+                                                   title="查看详情">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <button class="btn btn-outline-success generate-btn" 
+                                                        data-job-id="{{ job.id }}"
+                                                        data-bs-toggle="tooltip" 
+                                                        title="生成申请">
+                                                    <i class="fas fa-magic"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">还没有抓取任何职位</p>
+                            <a href="{{ url_for('scrape_jobs') }}" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>开始抓取
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 快速操作 -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bolt me-2"></i>快速操作
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('scrape_jobs') }}" class="text-decoration-none">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-search fa-2x text-primary mb-3"></i>
+                                        <h6>抓取新职位</h6>
+                                        <small class="text-muted">从招聘平台获取最新职位</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('jobs') }}" class="text-decoration-none">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-list fa-2x text-success mb-3"></i>
+                                        <h6>浏览职位</h6>
+                                        <small class="text-muted">查看所有已抓取的职位</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('manage_profile') }}" class="text-decoration-none">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-user-edit fa-2x text-info mb-3"></i>
+                                        <h6>更新信息</h6>
+                                        <small class="text-muted">编辑个人信息和技能</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        
+                        <div class="col-md-3 mb-3">
+                            <a href="#" onclick="showApiKeyModal()" class="text-decoration-none">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-key fa-2x text-warning mb-3"></i>
+                                        <h6>API 设置</h6>
+                                        <small class="text-muted">配置 OpenAI API Key</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function refreshStats() {
+    showLoading('正在刷新状态...');
+    
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            hideLoading();
+            showSuccess('状态已刷新');
+            // 这里可以更新页面上的统计数据
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        })
+        .catch(error => {
+            hideLoading();
+            showError('刷新失败: ' + error.message);
+        });
+}
+</script>
+{% endblock %} 

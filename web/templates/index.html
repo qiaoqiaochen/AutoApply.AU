@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - AutoApply.AU{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="row align-items-center min-vh-75">
+        <div class="col-lg-6">
+            <h1 class="display-4 fw-bold text-primary mb-4">
+                <i class="fas fa-robot me-3"></i>AutoApply.AU
+            </h1>
+            <h2 class="h3 mb-4">澳洲 IT 求职自动化助手</h2>
+            <p class="lead mb-4">
+                智能抓取澳洲招聘平台职位信息，基于 AI 技术自动生成个性化的简历和求职信，
+                让您的求职过程更加高效和专业。
+            </p>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                <a href="{{ url_for('scrape_jobs') }}" class="btn btn-primary btn-lg px-4 me-md-2">
+                    <i class="fas fa-search me-2"></i>开始抓取职位
+                </a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="fas fa-tachometer-alt me-2"></i>查看仪表板
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="text-center">
+                <i class="fas fa-laptop-code display-1 text-primary opacity-75"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row py-5">
+        <div class="col-12">
+            <h2 class="text-center mb-5">核心功能</h2>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-search fa-2x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">智能职位抓取</h5>
+                    <p class="card-text">
+                        自动从 Seek.com.au 等澳洲招聘平台抓取 IT 类职位信息，
+                        支持关键词、地点、工作类型筛选。
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-magic fa-2x text-success"></i>
+                    </div>
+                    <h5 class="card-title">AI 智能生成</h5>
+                    <p class="card-text">
+                        基于 OpenAI GPT-4 技术，根据职位描述和您的技能背景，
+                        自动生成个性化的求职信和简历片段。
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-file-export fa-2x text-info"></i>
+                    </div>
+                    <h5 class="card-title">多格式导出</h5>
+                    <p class="card-text">
+                        支持 Word、Markdown、纯文本等多种格式导出，
+                        方便您直接使用或进一步编辑。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row py-4 bg-light rounded-3 mb-5">
+        <div class="col-12">
+            <h3 class="text-center mb-4">系统状态</h3>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="h2 text-primary mb-1" id="jobCount">-</div>
+            <div class="text-muted">已抓取职位</div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="h2 text-success mb-1" id="profileStatus">-</div>
+            <div class="text-muted">个人信息状态</div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="h2 text-info mb-1" id="apiStatus">-</div>
+            <div class="text-muted">API 状态</div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="h2 text-warning mb-1" id="lastUpdate">-</div>
+            <div class="text-muted">最后更新</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <h3 class="text-center mb-4">快速操作</h3>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <a href="{{ url_for('scrape_jobs') }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-search fa-2x text-primary mb-3"></i>
+                        <h6>抓取新职位</h6>
+                        <small class="text-muted">从招聘平台获取最新职位</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <a href="{{ url_for('jobs') }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-briefcase fa-2x text-success mb-3"></i>
+                        <h6>浏览职位</h6>
+                        <small class="text-muted">查看已抓取的职位列表</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <a href="{{ url_for('manage_profile') }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user fa-2x text-info mb-3"></i>
+                        <h6>管理信息</h6>
+                        <small class="text-muted">更新个人信息和技能</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <a href="{{ url_for('dashboard') }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-2x text-warning mb-3"></i>
+                        <h6>查看统计</h6>
+                        <small class="text-muted">系统使用统计和报告</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 页面加载时获取系统状态
+document.addEventListener('DOMContentLoaded', function() {
+    loadSystemStats();
+});
+
+function loadSystemStats() {
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('jobCount').textContent = data.job_count || 0;
+            
+            const profileStatus = data.profile_summary.name !== 'Not set' ? 
+                '<i class="fas fa-check text-success"></i> 已设置' : 
+                '<i class="fas fa-times text-danger"></i> 未设置';
+            document.getElementById('profileStatus').innerHTML = profileStatus;
+            
+            // 检查 API 状态
+            fetch('/api/profile')
+                .then(response => response.json())
+                .then(profile => {
+                    const apiStatus = profile.openai && profile.openai.api_key && 
+                                    profile.openai.api_key !== 'your-openai-api-key-here' ?
+                        '<i class="fas fa-check text-success"></i> 正常' :
+                        '<i class="fas fa-times text-danger"></i> 未配置';
+                    document.getElementById('apiStatus').innerHTML = apiStatus;
+                });
+            
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleDateString();
+        })
+        .catch(error => {
+            console.error('Error loading stats:', error);
+        });
+}
+
+function showApiKeyModal() {
+    const modal = new bootstrap.Modal(document.getElementById('apiKeyModal'));
+    modal.show();
+}
+</script>
+{% endblock %} 

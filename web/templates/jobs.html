@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}职位列表 - AutoApply.AU{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 mb-3">
+                <i class="fas fa-briefcase me-2"></i>职位列表
+            </h1>
+            <form class="row g-3 mb-3" method="get" action="{{ url_for('jobs') }}">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="keywords" id="searchInput" placeholder="关键词，如 Python" value="{{ keywords }}">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="location" id="locationInput" placeholder="地点，如 Sydney" value="{{ location }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i>搜索
+                    </button>
+                </div>
+                <div class="col-md-3 text-end">
+                    <a href="{{ url_for('scrape_jobs') }}" class="btn btn-outline-success">
+                        <i class="fas fa-plus me-1"></i>抓取新职位
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            {% if jobs %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>职位</th>
+                            <th>公司</th>
+                            <th>地点</th>
+                            <th>类型</th>
+                            <th>来源</th>
+                            <th>发布日期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in jobs %}
+                        <tr>
+                            <td>
+                                {% if job.url %}
+                                    <a href="{{ job.url }}" target="_blank" class="job-title">
+                                        {{ job.title[:50] }}{% if job.title|length > 50 %}...{% endif %}
+                                        <i class="fas fa-external-link-alt fa-xs ms-1 text-muted"></i>
+                                    </a>
+                                {% else %}
+                                    <a href="{{ url_for('job_detail', job_id=job.id) }}" class="job-title">
+                                        {{ job.title[:50] }}{% if job.title|length > 50 %}...{% endif %}
+                                    </a>
+                                {% endif %}
+                            </td>
+                            <td class="company-name">{{ job.company }}</td>
+                            <td><span class="location-badge">{{ job.location }}</span></td>
+                            <td><span class="badge bg-secondary">{{ job.job_type or '全职' }}</span></td>
+                            <td>
+                                {% if job.source == 'seek' %}
+                                    <span class="badge bg-primary"><i class="fas fa-globe me-1"></i>Seek</span>
+                                {% elif job.source == 'indeed' %}
+                                    <span class="badge bg-success"><i class="fas fa-search me-1"></i>Indeed</span>
+                                {% elif job.source == 'linkedin' %}
+                                    <span class="badge bg-info"><i class="fab fa-linkedin me-1"></i>LinkedIn</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ job.source }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ job.posted_date or '-' }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if job.url %}
+                                        <a href="{{ job.url }}" target="_blank" class="btn btn-outline-primary" data-bs-toggle="tooltip" title="查看详情（外部链接）">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" title="查看详情">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    {% endif %}
+                                    <button class="btn btn-outline-success generate-btn" data-job-id="{{ job.id }}" data-bs-toggle="tooltip" title="生成申请">
+                                        <i class="fas fa-magic"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                <p class="text-muted">暂无职位数据，请先抓取职位。</p>
+                <a href="{{ url_for('scrape_jobs') }}" class="btn btn-primary">
+                    <i class="fas fa-search me-2"></i>抓取职位
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <!-- 分页（如有需要可扩展） -->
+    {#
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item"><a class="page-link" href="#">上一页</a></li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">下一页</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    #}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 搜索输入防抖已在 app.js 实现
+</script>
+{% endblock %} 
